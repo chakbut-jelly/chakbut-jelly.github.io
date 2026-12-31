@@ -21,24 +21,24 @@ main{height:100%;height:100dvh;max-width:560px;margin:auto;padding:calc(10px + v
 @keyframes plop{0%{transform:scale(1.25,.7)}40%{transform:scale(.88,1.14)}70%{transform:scale(1.06,.95)}100%{transform:none}}
 .m1,.m2,.m3{display:none}.j[data-m] .m0{display:none}.j[data-m="1"] .m1,.j[data-m="2"] .m2,.j[data-m="3"] .m3{display:block}
 #tip{min-height:26px;text-align:center;display:grid;place-items:center;font-size:17px}
-#wrap{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:start center}
-#board{display:block;width:100%;height:100%;max-height:640px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
+#wrap{flex:0 1 auto;min-height:0;max-height:640px;position:relative}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
 .j{cursor:grab;outline:none}.in{transform-box:fill-box;transform-origin:center}.bit{transform-box:fill-box;transform-origin:center;pointer-events:none}
 .eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
-#bot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#bot button{padding:0 2px;font-size:16px;white-space:nowrap}#bot #hint{background:var(--go);box-shadow:0 3px 0 #d39c12}
+#bot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#bot{flex:none;padding-top:4px}#bot button{padding:0 2px;min-height:54px;font-size:clamp(15px,4.4vw,18px);white-space:nowrap}#bot #hint{background:var(--go);box-shadow:0 3px 0 #d39c12}
 #panel{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:#17335c80;padding:calc(14px + var(--safe-top,0px)) 14px calc(14px + var(--safe-bottom,env(safe-area-inset-bottom,0px)));z-index:3}#panel[hidden]{display:none}
 #card{width:min(100%,460px);max-height:100%;overflow:auto;background:#fff;border-radius:28px;padding:20px 16px 16px;text-align:center;animation:up .3s cubic-bezier(.2,1.5,.5,1)}
 @keyframes up{from{transform:translateY(60px)}}#card h2{margin:0;font-weight:400;font-size:32px;line-height:1.15}#card p{margin:4px 0 14px}
 #card button{background:#dff2fa;width:100%}#card .go{background:var(--go);min-height:58px;font-size:22px;margin-bottom:8px}
 .stars{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.stars svg{width:54px}
 #lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 8px}#card #lv button{padding:0;min-height:56px;line-height:1.1;font-size:21px}#close{position:sticky;bottom:0}#lv small{display:block;font-size:12px}
-@media(orientation:landscape) and (max-height:520px){main{max-width:900px;display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:16px}#wrap{grid-area:1/2/-1/3;height:100%}}
+@media(orientation:landscape) and (max-height:520px){main{max-width:900px;display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:16px}#wrap{grid-area:1/2/-1/3;height:100%;aspect-ratio:auto!important}#bot{align-self:start}}
 @media(prefers-reduced-motion:reduce){.eye,#card,#shelf svg,.done svg{animation:none!important}}
 </style></head><body><main>
 <div id="top"><div><b id="no"></b><br><span id="goal"></span></div><button id="snd"></button></div>
-<div id="bot"><button id="undo">되돌리기</button><button id="again">처음부터</button><button id="hint">힌트</button><button id="menu">판 고르기</button></div>
 <div id="shelf"></div><div id="tip" role="status"></div>
 <div id="wrap"><svg id="board" role="group" preserveAspectRatio="xMidYMin meet" aria-label="젤리 판. 탭 키로 젤리를 고르고 방향키로 밉니다."></svg></div>
+<div id="bot"><button id="undo">되돌리기</button><button id="again">처음부터</button><button id="hint">힌트</button><button id="menu">판 고르기</button></div>
 <div id="panel" hidden><div id="card" role="dialog" aria-modal="true"></div></div></main>
 <script id="engine">
 // 판은 글자열 하나다: '.' 빈칸, '#' 벽, a~d 젤리 색. 같은 색이 닿으면 늘 한 덩어리라서 색만으로 상태가 정해진다.
@@ -150,7 +150,7 @@ function jelly(cells,c){const[l,d]=COL[c],t=Math.min(...cells),pos=i=>`translate
  return`<g class="j" data-i="${cells[0]}" tabindex="0" role="button" aria-label="${COL[c][2]} 젤리, ${(t/W|0)+1}행 ${t%W+1}열"><g class="in"><g transform="translate(0 6)" fill="${d}" stroke="${d}" stroke-width="8">${s}</g><g transform="translate(0 -4)" fill="${l}">${s}</g><g transform="translate(0 -6)" fill="#fff" opacity=".2">${shape(cells,17)}</g>
  ${cells.map(i=>`<g transform="${pos(i)}" opacity=".85">${BITS[c]}</g>`).join('')}<g transform="${pos(t)}">${TOP[c]}<path d="M21 40Q23 23 38 20" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".85"/><g class="face" fill="none" stroke="#2b1a38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g class="m0"><g class="eye" style="animation-delay:-${t%7*.6}s" fill="#2b1a38" stroke="none"><circle cx="36" cy="50" r="7"/><circle cx="64" cy="50" r="7"/><circle cx="38" cy="47" r="2.200" fill="#fff"/><circle cx="66" cy="47" r="2.200" fill="#fff"/></g>${FACE[c]}</g>${MOOD}</g></g></g></g>`}
 function shelf(s,fresh){$('shelf').innerHTML=[...new Set(LEVELS[lv][1].match(/[a-d]/g))].sort().map(c=>{const n=blobs(s,W).filter(b=>s[b[0]]===c).length;return`<div class="${fresh===c?'new':''}">${mold(c,!n)}<span>${COL[c][2]}<br>${n?n+'조각':'완성'}</span></div>`}).join('')}
-function draw(s){const h=s.length/W;B.setAttribute('viewBox',`-14 -14 ${W*100+28} ${h*100+28}`);let o=`<g id="tray"><rect x="-14" y="-14" width="${W*100+28}" height="${h*100+28}" rx="46" fill="var(--tray)"/>`;
+function draw(s){const h=s.length/W;$('wrap').style.aspectRatio=`${W*100+28}/${h*100+28}`;B.setAttribute('viewBox',`-14 -14 ${W*100+28} ${h*100+28}`);let o=`<g id="tray"><rect x="-14" y="-14" width="${W*100+28}" height="${h*100+28}" rx="46" fill="var(--tray)"/>`;
  for(let i=0;i<s.length;i++){const x=i%W*100,y=(i/W|0)*100;o+=s[i]==='#'?`<rect x="${x+5}" y="${y+8}" width="90" height="90" rx="20" fill="#4b93bd"/><rect x="${x+5}" y="${y+1}" width="90" height="86" rx="20" fill="#f4fcff"/><rect x="${x+17}" y="${y+13}" width="66" height="62" rx="13" fill="#d3eefa"/><path d="M${x+27} ${y+45}L${x+48} ${y+23}M${x+33} ${y+61}L${x+68} ${y+25}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`:`<rect x="${x+8}" y="${y+8}" width="84" height="84" rx="28" fill="var(--hole)"/>`}
  for(const b of blobs(s,W))o+=jelly(b,s[b[0]]);B.innerHTML=o+'</g>';shelf(s)}
 const el=i=>{const b=blob(S,i,W);return[...B.querySelectorAll('.j')].find(e=>b.includes(+e.dataset.i))};
